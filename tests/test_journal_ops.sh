@@ -4,9 +4,10 @@
 # spaces, ;), one row per change, Solana packages and system uids refused, a restore that a later reapply respects.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 -I tests/test_restore.py
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/debloat" "$T/restore" "$T/privacy"
-cp debloat/ops.sh "$T/debloat/"; cp restore/restore.sh "$T/restore/"; cp privacy/firewall.sh "$T/privacy/"
+cp debloat/ops.sh "$T/debloat/"; cp restore/restore.sh restore/pending.awk "$T/restore/"; cp privacy/firewall.sh "$T/privacy/"
 cat > "$T/adb.sh" <<'A'
 a() {  # fake adb: logs each call as adb would send it (arguments joined by spaces), answers what the scripts ask
   printf '%s\n' "$*" >> "$CALLS"
