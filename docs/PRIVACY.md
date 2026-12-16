@@ -55,6 +55,16 @@ Every change is written to `restore/journal.tsv` with its old value before it is
 | G2-lite | 23 Google apps disabled, 16 permissions of Play Services revoked, 11 F-Droid replacements installed (verified), default apps and keyboard switched, Private DNS on |
 | P13-dns | Private DNS moved to AdGuard DNS (12/11) |
 
+Preview the pending changes without a phone using `bash restore/restore.sh --dry-run` or
+`bash restore/restore.sh --dry-run G1`. Run one change or restore at a time. The restore script checks the journal,
+walks pending rows in reverse order and skips entries covered by earlier completion markers. Undo newer conflicting
+groups first. Installed apps stay installed to preserve their data.
+
+A failed command, a network state that fails to revert or a change to the journal detected during replay prevents a
+completion marker. Earlier commands may already have taken effect. Compare the preview against the device before
+retrying. The checksum detects changes but provides no lock. Check any marker written by an older script against
+the phone if a previous restore printed errors. Exercise the failure cases offline with `bash tests/test_journal_ops.sh`.
+
 ## 6. DNS and filtering
 
 Private DNS (DNS-over-TLS) answers for the whole phone. Tracker names really blocked, out of 8 tested from the computer
@@ -65,7 +75,8 @@ the 8 ordinary names tested alongside was blocked. Mullvad announced on mullvad.
 `github.com`, `huggingface.co` and `mtalk.google.com` resolve.
 
 `privacy/firewall.sh` blocks or allows the network of one app at a time through Android's own per-app chain (shell
-user, no root, no VPN), journaled and undone by `restore/restore.sh`. **It has not been run on the phone yet.**
+user, no root, no VPN), journaled and undone by `restore/restore.sh`. Section 9 records the original device test.
+The new journal checks were tested with a simulated device.
 
 ## 7. Watching for new talkers
 
